@@ -1,0 +1,20 @@
+{
+  "name": "absensi-rumah",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Absensi, gaji, dan titipan belanja asisten rumah tangga (Vercel + Supabase)",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "setup": "node scripts/setup.js",
+    "test": "node tests/schema.cjs && node tests/vercel-shape.cjs && sh tests/start-dev.sh && node tests/api.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0"
+  }
+}
