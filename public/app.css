@@ -179,6 +179,48 @@ html,body{height:100%;margin:0}
 .nav{padding-bottom:env(safe-area-inset-bottom)}
 .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .screen{overscroll-behavior:contain}
+
+/* tombol tema dan elemen yang hanya muncul di layar lebar */
+.topr{display:flex;align-items:center;gap:10px;flex:none}
+.brand,.fabl{display:none}
+.hero-tgl{position:absolute;top:16px;right:16px;z-index:1}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-47%)}}
+@media (hover:hover){
+  .row:not(.static):hover,.erow:hover{background:color-mix(in srgb,var(--tint) 60%,transparent)}
+  .rnd:not(:disabled):hover{background:var(--tint)}
+  .nav button:not(.fab):hover{color:var(--ink)}
+}
+
+/* tampilan web (laptop/desktop): menu jadi sidebar kiri, konten 2 kolom, sheet jadi dialog di tengah */
+@media (min-width:900px){
+  .stage{display:block}
+  .phone{max-width:none;flex-direction:row;border:0;box-shadow:none}
+  .nav{order:-1;width:240px;flex:none;display:flex;flex-direction:column;gap:4px;padding:22px 14px;border-top:0;border-right:1px solid var(--hair)}
+  .brand{display:flex;align-items:center;gap:10px;order:-2;padding:0 6px 20px;font:800 17px/1.2 var(--f);letter-spacing:-.015em}
+  .logo.sm{width:38px;height:38px;border-radius:12px}
+  .nav button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:46px;padding:0 14px;border-radius:12px;font-size:15px}
+  .nav button[aria-current="page"]{background:var(--tint)}
+  .nav .fab{order:-1;width:auto;height:48px;min-height:48px;margin:0 0 14px;border-radius:14px;justify-content:center;font-weight:700;color:var(--kunyitInk);box-shadow:0 6px 16px rgba(201,122,0,.25)}
+  .fabl{display:inline}
+  .screen{padding:8px 24px 56px}
+  .page{width:100%;max-width:1120px;margin:0 auto}
+  .page:not(.wide){max-width:760px}
+  .top{padding-top:26px}
+  .seg{max-width:460px}
+  .page>.navr{max-width:560px}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px;align-items:start}
+  .cols>.sec,.cols>div>.sec:first-child{padding-top:18px!important}
+  .cols>.panel,.cols>div>.panel:first-child{margin:18px 20px 0}
+  .cols>.col{padding-top:18px}
+  .narrow{max-width:520px;margin:0 auto}
+  .sheet{left:50%;right:auto;top:50%;bottom:auto;width:min(560px,calc(100% - 48px));max-height:88%;transform:translate(-50%,-50%);border-radius:24px;padding:26px 28px 28px;box-shadow:var(--shadow);animation:pop .2s ease-out}
+  .sheet.full{height:auto;width:min(680px,calc(100% - 48px))}
+  .sheet .grab{display:none}
+  .toast{left:calc(50% + 120px);right:auto;bottom:32px;width:min(440px,calc(100% - 300px));transform:translate(-50%,8px)}
+  .toast.on{transform:translate(-50%,0)}
+  .login-card{max-width:440px;margin:7vh auto 32px;background:var(--surface);border-radius:28px;overflow:hidden;box-shadow:var(--shadow)}
+  .login-card .hero-login{border-radius:0}
+}
 @media print{
   body *{visibility:hidden}
   .struk,.struk *{visibility:visible}
