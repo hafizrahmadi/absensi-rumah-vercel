@@ -6,9 +6,6 @@
   "functions": {
     "api/**/*.js": { "includeFiles": "public/calc.js" }
   },
-  "rewrites": [
-    { "source": "/api/:path+", "destination": "/api?__path=:path+" }
-  ],
   "crons": [
     { "path": "/api/cron", "schedule": "17 20 * * *" }
   ],

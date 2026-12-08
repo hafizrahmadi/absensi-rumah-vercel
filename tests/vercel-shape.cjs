@@ -34,19 +34,17 @@ const call = async (req) => { const res = { statusCode: 0, h: {}, setHeader(k, v
   ok(r.statusCode === 429, 'terkunci setelah 5 salah (IP dari x-real-ip)');
   r = await call(mk('POST', '/api/login', { u: 'oma', p: 'omapass123' }, { 'x-real-ip': '9.9.9.9' }));
   ok(r.statusCode === 200, 'alamat lain tidak ikut terkunci');
-  // alamat bertingkat lewat rewrite vercel.json: /api/pays/1 -> /api?__path=pays/1 -> api/index.js
-  const entry = require('../api/index.js');
-  const callE = async (req) => { const res = { statusCode: 0, h: {}, setHeader(k, v) { this.h[k] = v; }, end(b) { this.body = b; } }; await entry(req, res); return res; };
+  // pintu masuk Vercel per kedalaman alamat: api/[p1].js, api/[p1]/[p2].js, api/[p1]/[p2]/[p3].js
+  const fs = require('fs'), path = require('path');
+  const files = ['[p1].js', '[p1]/[p2].js', '[p1]/[p2]/[p3].js'];
+  ok(files.every((f) => require(path.join(__dirname, '..', 'api', f)) === app.handle), 'ketiga pintu masuk api/ memakai handler yang sama');
+  ok(!fs.existsSync(path.join(__dirname, '..', 'api', '[...path].js')) && !fs.existsSync(path.join(__dirname, '..', 'api', 'index.js')), 'tidak ada pintu masuk lama yang bentrok');
+  ok(!require('../vercel.json').rewrites, 'vercel.json tanpa rewrites untuk /api');
   const adm = (await call(mk('POST', '/api/login', { u: 'ibu', p: 'adminpass1' }, { 'x-real-ip': '7.7.7.7' }))).h['Set-Cookie'].split(';')[0];
-  r = await callE(mk('GET', '/api?__path=brand'));
-  ok(r.statusCode === 200 && JSON.parse(r.body).appName, 'rewrite satu bagian: /api/brand');
-  r = await callE(mk('DELETE', '/api?__path=pays/99999', null, { cookie: adm }));
-  ok(r.statusCode === 404 && /Catatan gaji/.test(r.body), 'rewrite dua bagian sampai ke aplikasi: /api/pays/99999');
-  r = await callE(mk('DELETE', '/api?__path=att/oma/2026-11-17', null, { cookie: adm }));
-  ok(r.statusCode === 200, 'rewrite tiga bagian: hapus absensi /api/att/oma/2026-11-17');
-  r = await callE(mk('GET', '/api?__path=export&x=1', null, { cookie: adm }));
-  ok(r.statusCode === 200, 'rewrite + query lain tetap jalan');
-  r = await callE(mk('GET', '/api/brand'));
-  ok(r.statusCode === 200, 'tanpa __path (alamat asli) tetap jalan');
+  // Vercel bisa menambahkan nilai segmen dinamis ke query; aplikasi hanya membaca pathname
+  r = await call(mk('DELETE', '/api/pays/99999?p1=pays&p2=99999', null, { cookie: adm }));
+  ok(r.statusCode === 404 && /Catatan gaji/.test(r.body), 'dua bagian + query segmen: /api/pays/99999');
+  r = await call(mk('DELETE', '/api/att/oma/2026-11-17?p1=att&p2=oma&p3=2026-11-17', null, { cookie: adm }));
+  ok(r.statusCode === 200, 'tiga bagian + query segmen: hapus absensi');
   await db.close();
 })().catch(e => { console.error('FAIL', e); process.exit(1); });
