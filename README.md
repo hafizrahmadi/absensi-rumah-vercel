@@ -93,7 +93,7 @@ Edit file, lalu `npx vercel --prod` (atau push ke GitHub kalau memakai integrasi
 
 ## Isi folder
 - `public/` tampilan (HTML, CSS, JS, font, ikon)
-- `api/[...path].js` pintu masuk semua `/api/*`
+- `api/index.js` pintu masuk semua `/api/*` (diarahkan lewat `rewrites` di `vercel.json`)
 - `lib/app.js` seluruh logika server; `lib/schema.js` tabel; `lib/seed.js` data awal; `lib/db.js` koneksi database
 - `scripts/setup.js` siapkan database; `scripts/dev.js` server lokal
 - `tests/` `npm test` menjalankan tes skema, bentuk permintaan Vercel, dan tes API
