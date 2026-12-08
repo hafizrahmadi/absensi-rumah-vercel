@@ -182,7 +182,8 @@ html,body{height:100%;margin:0}
 
 /* tombol tema dan elemen yang hanya muncul di layar lebar */
 .topr{display:flex;align-items:center;gap:10px;flex:none}
-.brand,.fabl{display:none}
+.brand,.fabl,.login-h{display:none}
+.brand span:last-child{min-width:0;overflow-wrap:anywhere}
 .hero-tgl{position:absolute;top:16px;right:16px;z-index:1}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-47%)}}
 @media (hover:hover){
@@ -218,8 +219,15 @@ html,body{height:100%;margin:0}
   .sheet .grab{display:none}
   .toast{left:calc(50% + 120px);right:auto;bottom:32px;width:min(440px,calc(100% - 300px));transform:translate(-50%,8px)}
   .toast.on{transform:translate(-50%,0)}
-  .login-card{max-width:440px;margin:7vh auto 32px;background:var(--surface);border-radius:28px;overflow:hidden;box-shadow:var(--shadow)}
-  .login-card .hero-login{border-radius:0}
+  .login-card{width:min(940px,calc(100% - 48px));margin:8vh auto 32px;display:grid;grid-template-columns:1.05fr 1fr;background:var(--surface);border-radius:32px;overflow:hidden;box-shadow:var(--shadow)}
+  .login-card .hero-login{border-radius:0;min-height:520px;padding:56px 48px;display:flex;flex-direction:column;justify-content:center}
+  .login-card .hero-login>svg.orn{width:340px;height:340px;right:-110px;top:-90px}
+  .login-card .hero-login h1{font-size:42px;margin-top:28px;overflow-wrap:anywhere}
+  .login-card .hero-login p{max-width:380px;font-size:17px;line-height:1.55}
+  .login-card .login-form{padding:56px 52px;justify-content:center;gap:16px}
+  .login-h{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+  .login-h b{font:800 26px/1.2 var(--f);letter-spacing:-.02em}
+  .login-h span{color:var(--ink2);font-size:15px}
 }
 @media print{
   body *{visibility:hidden}

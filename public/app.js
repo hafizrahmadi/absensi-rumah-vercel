@@ -65,6 +65,10 @@ function themeBtn(){const d=curTheme()==='dark',l=d?'Ganti ke mode terang':'Gant
 function setTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem(THEME_KEY,t);}catch(e){}render();}
 if(darkMQ&&darkMQ.addEventListener)darkMQ.addEventListener('change',()=>render());
 
+/* nama aplikasi dan teks halaman login, diatur admin (Pengaturan). Disimpan di luar S supaya tetap ada setelah logout. */
+let BRAND={appName:'B9 Dashboard',tagline:'Absensi, Gajian, Titipan Belanja dan Catatan Penting di satu tempat.'};
+function setBrand(b){if(b&&b.appName)BRAND={appName:b.appName,tagline:b.tagline||''};document.title=BRAND.appName;}
+
 let TZ='Asia/Jakarta';
 let S=freshUI();
 function freshUI(){
@@ -163,15 +167,15 @@ function rangeRows(start,end,e){
 
 /* ---------- views ---------- */
 function loginView(){
-  return '<div class="login-card"><div class="hero-login">'+ORN+'<div class="hero-tgl">'+themeBtn()+'</div><div class="logo">'+ic('logo',32,2)+'</div><h1>Absensi Rumah</h1><p>Kehadiran, gaji, dan titipan belanja, rapi di satu tempat.</p></div>'+
-  '<form id="loginForm" class="login-form"><div class="fld"><label for="lu">Nama pengguna</label><input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required value="'+esc(S.loginU||'')+'"></div><div class="fld"><label for="lp">Kata sandi</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div>'+
+  return '<div class="login-card"><div class="hero-login">'+ORN+'<div class="hero-tgl">'+themeBtn()+'</div><div class="logo">'+ic('logo',32,2)+'</div><h1>'+esc(BRAND.appName)+'</h1><p>'+esc(BRAND.tagline)+'</p></div>'+
+  '<form id="loginForm" class="login-form"><div class="login-h"><b>Masuk</b><span>Gunakan nama pengguna dan kata sandi kamu.</span></div><div class="fld"><label for="lu">Nama pengguna</label><input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required value="'+esc(S.loginU||'')+'"></div><div class="fld"><label for="lp">Kata sandi</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div>'+
   (S.loginErr?'<div class="err" role="alert">'+esc(S.loginErr)+'</div>':'')+'<button class="btn block" type="submit">Masuk</button></form></div>';
 }
 function navView(){
   const adm=isAdmin();
   const b=(k,l,i)=>'<button data-act="tab" data-v="'+k+'"'+(S.tab===k?' aria-current="page"':'')+'>'+ic(i,24)+l+'</button>';
   $('#nav').className='nav';
-  const brand='<div class="brand"><span class="logo sm">'+ic('logo',22,2)+'</span>Absensi Rumah</div>';
+  const brand='<div class="brand"><span class="logo sm">'+ic('logo',22,2)+'</span><span>'+esc(BRAND.appName)+'</span></div>';
   return brand+(adm?b('home','Beranda','home')+b('recap','Absensi','cal')+'<button class="fab" data-act="fab" aria-label="Catat baru">'+ic('plus',28,2.4)+'<span class="fabl">Catat baru</span></button>'+b('money','Keuangan','wallet')+b('more','Lainnya','menu'):b('home','Beranda','home')+b('recap','Absensi','cal')+b('pay','Gaji','wallet')+b('titip','Titipan','bag')+b('notes','Catatan','book'));
 }
 
@@ -307,7 +311,7 @@ function strukModel(p){
   const who=nm(p.u).replace(/[^A-Za-z0-9]+/g,'-');
   if(S.rp==='slip'){
     const diff=p.actual-p.simulated;
-    return {title:'ABSENSI RUMAH',sub:'Slip gaji',file:'Slip-gaji-'+who+'-'+p.key,rows:head.concat(
+    return {title:BRAND.appName.toUpperCase(),sub:'Slip gaji',file:'Slip-gaji-'+who+'-'+p.key,rows:head.concat(
       [['sep'],['kv','Hari hadir',p.days+' hari'],['kv','Lembur akhir pekan',p.lembur+' hari'],['kv','Sesuai absensi',rp(p.simulated)],['kv','Bonus / potongan',diff===0?'-':(diff>0?'+':'')+rp(diff)],['sep'],['kv','DIBAYARKAN',rp(p.actual),'b'],['kv','Tanggal bayar',fd(p.paidOn)]],
       p.note?[['note',p.note]]:[],
       [['sep'],['sig',AN(),nm(p.u)],['ty','Terima kasih, '+nm(p.u)+'.']])};
@@ -316,7 +320,7 @@ function strukModel(p){
   for(let d=p.start;d<=p.end;d=addD(d,1)){const r=a[d];
     if(!r||!r.in){if(!isWE(d)&&d<S.today&&(!since||d>=since))rows.push(['kv',fd(d),'tidak masuk','warn']);continue;}
     mins+=r.out?tm(r.out)-tm(r.in):0;rows.push(['kv',fd(d)+(isWE(d)?' L':''),r.in+'  '+(r.out||'--:--')]);}
-  return {title:'ABSENSI RUMAH',sub:'Rekap absensi',file:'Rekap-absensi-'+who+'-'+p.key,rows:head.concat([['sep'],['hint','Tanggal, masuk, pulang. L = lembur']],rows,[['sep'],['kv','Hari hadir',p.days+' hari'],['kv','Total jam',dur(mins),'b'],['ty','Terima kasih, '+nm(p.u)+'.']])};
+  return {title:BRAND.appName.toUpperCase(),sub:'Rekap absensi',file:'Rekap-absensi-'+who+'-'+p.key,rows:head.concat([['sep'],['hint','Tanggal, masuk, pulang. L = lembur']],rows,[['sep'],['kv','Hari hadir',p.days+' hari'],['kv','Total jam',dur(mins),'b'],['ty','Terima kasih, '+nm(p.u)+'.']])};
 }
 function strukHtml(m){
   return '<div class="struk"><div class="st"><b>'+esc(m.title)+'</b><span>'+esc(m.sub)+'</span></div>'+m.rows.map(r=>{
@@ -421,6 +425,8 @@ function settingsView(){
   return '<button class="back" data-act="back">'+ic('left',20)+'Kembali</button>'+topbar('','Pengaturan')+
   '<section class="sec" style="padding-top:6px"><div class="group pad" style="display:flex;flex-direction:column;gap:18px"><div class="fld"><label for="pdy">Tanggal gajian tiap bulan</label><select id="pdy" data-cfg="payDay">'+Array.from({length:28},(_,i)=>'<option value="'+(i+1)+'"'+(S.cfg.payDay===i+1?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select><span class="hint">Hitungan gaji mulai tanggal '+(S.cfg.payDay+1)+' bulan lalu sampai tanggal '+S.cfg.payDay+' bulan ini. Berlaku untuk semua pegawai.</span></div>'+
   '<div class="fld"><label for="wm">Tarif jika masuk Sabtu atau Minggu</label><select id="wm" data-cfg="weekendMult"><option value="1"'+(S.cfg.weekendMult===1?' selected':'')+'>Sama dengan tarif harian</option><option value="1.5"'+(S.cfg.weekendMult===1.5?' selected':'')+'>1,5 × tarif harian</option><option value="2"'+(S.cfg.weekendMult===2?' selected':'')+'>2 × tarif harian</option><option value="0"'+(S.cfg.weekendMult===0?' selected':'')+'>Tidak dibayar</option></select></div></div></section>'+
+  '<section class="sec"><div class="sech"><h2>Tampilan aplikasi</h2></div><div class="group pad" style="display:flex;flex-direction:column;gap:18px"><div class="fld"><label for="ban">Nama aplikasi</label><input id="ban" maxlength="40" value="'+esc(BRAND.appName)+'"><span class="hint">Tampil di halaman login, menu samping, dan judul slip gaji.</span></div>'+
+  '<div class="fld"><label for="btg">Teks di halaman login</label><textarea id="btg" maxlength="160" style="min-height:88px">'+esc(BRAND.tagline)+'</textarea></div><div id="berr" class="err" role="alert"></div><button class="btn" data-act="brand-save">Simpan tampilan</button></div></section>'+
   '<section class="sec"><div class="group"><button class="row" data-act="export"><span class="ico">'+ic('file',22)+'</span><div class="rmain"><b>Unduh cadangan data</b><span>Absensi, gaji, titipan, dan catatan (file JSON)</span></div></button></div></section>';
 }
 
@@ -502,6 +508,7 @@ function goLogin(msg){const u=S.loginU;S=Object.assign(freshUI(),{loading:false,
 function applyData(d,keepUI){
   TZ=d.tz||TZ;
   const c=clock(),first=!keepUI||!S.uid;
+  setBrand(d.cfg);
   S.uid=d.me.u;S.cfg=d.cfg;S.users=d.users;S.att=d.att;S.pays=d.pays;S.exp=d.exp;S.notes=d.notes;S.today=c.today;S.now=c.now;S.loading=false;
   if(first){S.tab='home';S.sub=null;S.subArg=null;S.fe='all';S.rm='week';S.ms='ring';S.ws=monday(S.today);S.sd=S.today;S.pk=periodOf(S.today).key;S.ek=S.pk;}
 }
@@ -565,6 +572,11 @@ async function act(a,v){
   switch(a){
     case 'logout':await api('POST','/api/logout',null,{quiet:true});goLogin('');break;
     case 'theme':setTheme(curTheme()==='dark'?'light':'dark');break;
+    case 'brand-save':{
+      const n=val('ban').trim(),t=val('btg').trim(),e=$('#berr');
+      if(!n){e.textContent='Nama aplikasi wajib diisi.';break;}
+      if(!t){e.textContent='Teks halaman login wajib diisi.';break;}
+      await mut(()=>api('PUT','/api/brand',{appName:n,tagline:t}),'Tampilan aplikasi tersimpan',{errEl:'#berr'});break;}
     case 'tab':S.tab=v;S.sub=null;S.fe='all';render();break;
     case 'sub':S.tab='more';S.sub=v;render();break;
     case 'back':S.sub=null;render();break;
@@ -689,6 +701,8 @@ document.addEventListener('input',e=>{
   if(e.target.id==='q'){S.q=e.target.value;$('#noteList').innerHTML=noteList();}
   if(e.target.id==='pa')updDiff();
 });
+setBrand();
 render();
+api('GET','/api/brand',null,{quiet:true}).then(r=>{if(r.ok&&!S.uid){setBrand(r.data);render();}});
 load(false,true);
 })();
