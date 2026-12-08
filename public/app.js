@@ -50,10 +50,24 @@ pot:'<path d="M4 11h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M2.5 11h19M9 
 bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
 eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
-logo:'<path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/><path d="M9.5 14.5l2 2 3.5-4"/>'
+logo:'<path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/><path d="M9.5 14.5l2 2 3.5-4"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'
 };
 const ic=(n,s,w)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.9)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[n]+'</svg>';
 const ORN='<svg class="orn" width="220" height="220" viewBox="0 0 220 220" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="110" cy="110" r="100"/><circle cx="110" cy="110" r="76"/><circle cx="110" cy="110" r="52"/><circle cx="110" cy="110" r="28"/></svg>';
+
+/* tema terang/gelap: tanpa pilihan tersimpan, ikut pengaturan perangkat (lihat theme.js) */
+const THEME_KEY='absensi-theme';
+const darkMQ=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+function curTheme(){const t=document.documentElement.getAttribute('data-theme');return t==='dark'||t==='light'?t:(darkMQ&&darkMQ.matches?'dark':'light');}
+function themeBtn(){const d=curTheme()==='dark',l=d?'Ganti ke mode terang':'Ganti ke mode gelap';return '<button class="rnd" data-act="theme" aria-label="'+l+'" title="'+l+'">'+ic(d?'sun':'moon',20)+'</button>';}
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem(THEME_KEY,t);}catch(e){}render();}
+if(darkMQ&&darkMQ.addEventListener)darkMQ.addEventListener('change',()=>render());
+
+/* nama aplikasi dan teks halaman login, diatur admin (Pengaturan). Disimpan di luar S supaya tetap ada setelah logout. */
+let BRAND={appName:'B9 Dashboard',tagline:'Absensi, Gajian, Titipan Belanja dan Catatan Penting di satu tempat.'};
+function setBrand(b){if(b&&b.appName)BRAND={appName:b.appName,tagline:b.tagline||''};document.title=BRAND.appName;}
 
 let TZ='Asia/Jakarta';
 let S=freshUI();
@@ -106,7 +120,7 @@ function dayStatus(u,d){
 }
 const tag=(c,t)=>'<span class="tag '+c+'">'+esc(t)+'</span>';
 const av2=u=>av(u,44);
-const topbar=(small,big,right)=>'<header class="top"><div class="hi"><small>'+small+'</small><b>'+big+'</b></div>'+(right||'')+'</header>';
+const topbar=(small,big,right)=>'<header class="top"><div class="hi"><small>'+small+'</small><b>'+big+'</b></div><div class="topr">'+themeBtn()+(right||'')+'</div></header>';
 const greeting=()=>{const h=Math.floor(S.now/60);return h<4?'Selamat malam':h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam';};
 function empChips(){
   const l=[['all','Semua']].concat(emps().map(e=>[e.u,e.name]));
@@ -153,15 +167,16 @@ function rangeRows(start,end,e){
 
 /* ---------- views ---------- */
 function loginView(){
-  return '<div class="hero-login">'+ORN+'<div class="logo">'+ic('logo',32,2)+'</div><h1>Absensi Rumah</h1><p>Kehadiran, gaji, dan titipan belanja, rapi di satu tempat.</p></div>'+
-  '<form id="loginForm" class="login-form"><div class="fld"><label for="lu">Nama pengguna</label><input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required value="'+esc(S.loginU||'')+'"></div><div class="fld"><label for="lp">Kata sandi</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div>'+
-  (S.loginErr?'<div class="err" role="alert">'+esc(S.loginErr)+'</div>':'')+'<button class="btn block" type="submit">Masuk</button></form>';
+  return '<div class="login-card"><div class="hero-login">'+ORN+'<div class="hero-tgl">'+themeBtn()+'</div><div class="logo">'+ic('logo',32,2)+'</div><h1>'+esc(BRAND.appName)+'</h1><p>'+esc(BRAND.tagline)+'</p></div>'+
+  '<form id="loginForm" class="login-form"><div class="login-h"><b>Masuk</b><span>Gunakan nama pengguna dan kata sandi kamu.</span></div><div class="fld"><label for="lu">Nama pengguna</label><input id="lu" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required value="'+esc(S.loginU||'')+'"></div><div class="fld"><label for="lp">Kata sandi</label><input id="lp" name="password" type="password" autocomplete="current-password" required></div>'+
+  (S.loginErr?'<div class="err" role="alert">'+esc(S.loginErr)+'</div>':'')+'<button class="btn block" type="submit">Masuk</button></form></div>';
 }
 function navView(){
   const adm=isAdmin();
   const b=(k,l,i)=>'<button data-act="tab" data-v="'+k+'"'+(S.tab===k?' aria-current="page"':'')+'>'+ic(i,24)+l+'</button>';
   $('#nav').className='nav';
-  return adm?b('home','Beranda','home')+b('recap','Absensi','cal')+'<button class="fab" data-act="fab" aria-label="Catat baru">'+ic('plus',28,2.4)+'</button>'+b('money','Keuangan','wallet')+b('more','Lainnya','menu'):b('home','Beranda','home')+b('recap','Absensi','cal')+b('pay','Gaji','wallet')+b('titip','Titipan','bag')+b('notes','Catatan','book');
+  const brand='<div class="brand"><span class="logo sm">'+ic('logo',22,2)+'</span><span>'+esc(BRAND.appName)+'</span></div>';
+  return brand+(adm?b('home','Beranda','home')+b('recap','Absensi','cal')+'<button class="fab" data-act="fab" aria-label="Catat baru">'+ic('plus',28,2.4)+'<span class="fabl">Catat baru</span></button>'+b('money','Keuangan','wallet')+b('more','Lainnya','menu'):b('home','Beranda','home')+b('recap','Absensi','cal')+b('pay','Gaji','wallet')+b('titip','Titipan','bag')+b('notes','Catatan','book'));
 }
 
 function homeAdmin(){
@@ -176,10 +191,10 @@ function homeAdmin(){
   const recent=S.exp.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id).slice(0,3);
   const gone=Math.round((pd(S.today)-pd(per.start))/864e5)+1,tot2=Math.round((pd(per.end)-pd(per.start))/864e5)+1;
   return topbar(greeting(),esc(me().name),'<button class="avbtn" data-act="tab" data-v="more" aria-label="Buka menu Lainnya">'+av(S.uid,46)+'</button>')+
-  '<section class="panel" aria-label="Absensi hari ini">'+ORN+'<h2>Hari ini, '+fdm(S.today)+'</h2>'+rows+'</section>'+
+  '<div class="cols"><section class="panel" aria-label="Absensi hari ini">'+ORN+'<h2>Hari ini, '+fdm(S.today)+'</h2>'+rows+'</section>'+
   '<section class="sec"><div class="sech"><h2>Minggu ini</h2><button class="lnk" data-act="go-recap">Lihat absensi</button></div>'+strip(monday(S.today),'all','sd-go')+legend('all')+'</section>'+
   '<section class="sec"><div class="sech"><h2>Pengeluaran periode ini</h2><button class="lnk" data-act="go-money">Rincian</button></div><div class="group pad"><div class="big num">'+rp(tot)+'</div><div class="muted" style="font-size:14px;margin:2px 0 12px">Periode '+per.label+', hari ke-'+gone+' dari '+tot2+'</div><div class="sbar" role="img" aria-label="Gaji '+rp(gaji)+', titipan belanja '+rp(titip)+'"><i class="g" style="width:'+(gaji/mx*100)+'%"></i><i class="t" style="width:'+(titip/mx*100)+'%"></i></div><div class="leg2"><div><span><i class="sw g"></i>Gaji'+(est?' (estimasi)':'')+'</span><b class="num">'+rp(gaji)+'</b></div><div><span><i class="sw t"></i>Titipan belanja</span><b class="num">'+rp(titip)+'</b></div></div>'+(owedAmt?'<button class="owed" data-act="go-titip"><span>Belum diganti ke pegawai</span><b class="num">'+rp(owedAmt)+'</b></button>':'')+'</div></section>'+
-  '<section class="sec"><div class="sech"><h2>Titipan terbaru</h2><button class="lnk" data-act="go-titip">Semua</button></div>'+(recent.length?'<div class="group">'+recent.map(x=>expRow(x)).join('')+'</div>':'<div class="group pad muted">Belum ada titipan belanja. Ketuk tombol + untuk mencatat.</div>')+'</section>';
+  '<section class="sec"><div class="sech"><h2>Titipan terbaru</h2><button class="lnk" data-act="go-titip">Semua</button></div>'+(recent.length?'<div class="group">'+recent.map(x=>expRow(x)).join('')+'</div>':'<div class="group pad muted">Belum ada titipan belanja. Ketuk tombol + untuk mencatat.</div>')+'</section></div>';
 }
 function expRow(x,ro){
   const ic2=x.cat==='Belanja dapur'?'pot':x.cat==='Kebutuhan rumah'?'bag':'list';
@@ -195,30 +210,30 @@ function owedBox(e){
 function titipPeg(){
   const u=S.uid,per=periodByKey(S.ek),list=expIn(per,u).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id),ow=sumAmt(owedOf(u));
   return topbar('','Titipan belanja')+periodNav(S.ek,'ek')+'<div class="ro">'+ic('eye',20)+'<span>Dicatat oleh '+esc(AN())+', hanya untuk dilihat.</span></div>'+
-  '<section class="sec" style="padding-top:16px"><div class="group pad"><div class="muted" style="font-size:14px">Total titipan periode ini</div><div class="big num">'+rp(sumAmt(list))+'</div>'+(ow?'<div class="owed"><span>Belum diganti '+esc(AN())+', semua periode</span><b class="num">'+rp(ow)+'</b></div>':'')+'</div></section>'+
-  '<section class="sec"><div class="sech"><h2>Daftar titipan</h2></div>'+(list.length?'<div class="group">'+list.map(x=>expRow(x,true)).join('')+'</div>':'<div class="group pad muted">Belum ada titipan di periode ini.</div>')+'</section>';
+  '<div class="cols"><section class="sec" style="padding-top:16px"><div class="group pad"><div class="muted" style="font-size:14px">Total titipan periode ini</div><div class="big num">'+rp(sumAmt(list))+'</div>'+(ow?'<div class="owed"><span>Belum diganti '+esc(AN())+', semua periode</span><b class="num">'+rp(ow)+'</b></div>':'')+'</div></section>'+
+  '<section class="sec"><div class="sech"><h2>Daftar titipan</h2></div>'+(list.length?'<div class="group">'+list.map(x=>expRow(x,true)).join('')+'</div>':'<div class="group pad muted">Belum ada titipan di periode ini.</div>')+'</section></div>';
 }
 
 function homePeg(){
   const u=S.uid,rec=A(u)[S.today],per=periodOf(S.today),c=calcPeriod(u,per,S.today);
   return topbar(greeting(),esc(me().name),'<span class="av" style="--emp:'+me().c+';--sz:46px">'+esc(me().name[0])+'</span>')+
-  '<section class="panel" aria-label="Hari ini">'+ORN+'<h2>Hari ini, '+fdm(S.today)+'</h2><div class="prow"><div class="main" style="flex:1"><b class="num" style="font-size:26px">'+(rec&&rec.in?(rec.out?rec.in+' – '+rec.out:'Masuk '+rec.in):'Belum dicatat')+'</b><span>'+(rec&&rec.in?(rec.out?'Sudah pulang':'Belum pulang'):esc(AN())+' akan mencatat saat kamu tiba')+'</span></div></div><div class="prow"><div style="flex:1"><span style="font-size:14px;color:rgba(255,255,255,.74)">Gaji sementara periode ini</span><b class="num" style="display:block;font:800 26px/1.2 var(--f)">'+rp(c.total)+'</b><span style="font-size:14px;color:rgba(255,255,255,.74)">'+c.days+' hari hadir, gajian '+per.payLabel+'</span></div></div></section>'+
-  '<div class="ro">'+ic('eye',20)+'<span>Halaman ini hanya untuk dilihat. Absensi dan gaji dicatat oleh '+esc(AN())+'.</span></div>'+
-  '<section class="sec"><div class="sech"><h2>Minggu ini</h2><button class="lnk" data-act="go-recap">Lihat rekap</button></div>'+strip(monday(S.today),u,'sd-go')+legend(u)+'</section>'+
+  '<div class="cols"><div><section class="panel" aria-label="Hari ini">'+ORN+'<h2>Hari ini, '+fdm(S.today)+'</h2><div class="prow"><div class="main" style="flex:1"><b class="num" style="font-size:26px">'+(rec&&rec.in?(rec.out?rec.in+' – '+rec.out:'Masuk '+rec.in):'Belum dicatat')+'</b><span>'+(rec&&rec.in?(rec.out?'Sudah pulang':'Belum pulang'):esc(AN())+' akan mencatat saat kamu tiba')+'</span></div></div><div class="prow"><div style="flex:1"><span style="font-size:14px;color:rgba(255,255,255,.74)">Gaji sementara periode ini</span><b class="num" style="display:block;font:800 26px/1.2 var(--f)">'+rp(c.total)+'</b><span style="font-size:14px;color:rgba(255,255,255,.74)">'+c.days+' hari hadir, gajian '+per.payLabel+'</span></div></div></section>'+
+  '<div class="ro">'+ic('eye',20)+'<span>Halaman ini hanya untuk dilihat. Absensi dan gaji dicatat oleh '+esc(AN())+'.</span></div></div>'+
+  '<section class="sec"><div class="sech"><h2>Minggu ini</h2><button class="lnk" data-act="go-recap">Lihat rekap</button></div>'+strip(monday(S.today),u,'sd-go')+legend(u)+'</section></div>'+
   '<div class="sec"><button class="btn ghost block" data-act="logout">'+ic('out',20)+'Keluar</button></div>';
 }
 
 function recapView(){
   const adm=isAdmin(),e=adm?S.fe:S.uid;let body;
   if(S.rm==='week'){
-    body=weekNav()+strip(S.ws,e,'sd')+legend(e)+dayList(S.sd,e,adm)+rangeRows(S.ws,addD(S.ws,6),e);
+    body='<div class="cols"><div class="col">'+weekNav()+strip(S.ws,e,'sd')+legend(e)+'</div><div>'+dayList(S.sd,e,adm)+rangeRows(S.ws,addD(S.ws,6),e)+'</div></div>';
   }else{
     const per=periodByKey(S.pk);let sd=S.sd;if(sd<per.start||sd>per.end)sd=per.end<S.today?per.end:(per.start>S.today?per.start:S.today);
     let cells=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>'<div class="hd">'+x+'</div>').join('');
     for(let d=monday(per.start);d<=addD(monday(per.end),6);d=addD(d,1)){
       const out=d<per.start||d>per.end;
       cells+='<button class="dc'+(out?' dim':'')+(d===S.today?' today':'')+(d===sd?' sel':'')+'" data-act="sd" data-v="'+d+'" aria-label="'+fdm(d)+'"'+(out?' tabindex="-1" aria-hidden="true"':'')+'><span class="d num">'+(+d.slice(8))+'</span>'+(out?'<span class="dots"></span>':dotsFor(d,e))+'</button>';}
-    body=periodNav(S.pk,'pk')+'<div class="cal7">'+cells+'</div>'+legend(e)+dayList(sd,e,adm)+rangeRows(per.start,per.end,e);
+    body='<div class="cols"><div class="col">'+periodNav(S.pk,'pk')+'<div class="cal7">'+cells+'</div>'+legend(e)+'</div><div>'+dayList(sd,e,adm)+rangeRows(per.start,per.end,e)+'</div></div>';
   }
   return topbar('',(adm?'Absensi':'Rekap absensi'))+'<div class="seg" role="group" aria-label="Tampilan"><button data-act="rm" data-v="week" aria-pressed="'+(S.rm==='week')+'">Mingguan</button><button data-act="rm" data-v="month" aria-pressed="'+(S.rm==='month')+'">Bulanan</button></div>'+(adm?'<div style="height:12px"></div>'+empChips():'')+'<div style="height:14px"></div>'+body;
 }
@@ -251,14 +266,14 @@ function moneyView(){
   if(S.ms==='ring'){
     let gaji=0,est=false;const cards=emps().map(x=>{const s=salaryFor(x.u,per),t=sumAmt(expIn(per,x.u));gaji+=s.amt;if(!s.paid&&s.amt>0)est=true;return {u:x.u,name:x.name,g:s.amt,t:t,paid:s.paid||s.amt===0};});
     const titip=sumAmt(expIn(per,'all')),tot=gaji+titip,mxe=Math.max(1,...cards.map(c=>c.g+c.t));
-    body='<section class="sec" style="padding-top:18px"><div class="group pad"><div class="muted" style="font-size:14px">Total pengeluaran periode ini</div><div class="big num">'+rp(tot)+'</div><div class="leg2"><div><span><i class="sw g"></i>Gaji'+(est?' (estimasi)':'')+'</span><b class="num">'+rp(gaji)+'</b></div><div><span><i class="sw t"></i>Titipan belanja</span><b class="num">'+rp(titip)+'</b></div></div></div></section>'+
-    '<section class="sec"><div class="sech"><h2>Per pegawai</h2></div><div class="group">'+cards.map(c=>'<button class="erow" data-act="fe-go" data-v="'+c.u+'"><div class="l1">'+av(c.u,40)+'<b>'+esc(c.name)+'</b><b class="num">'+rp(c.g+c.t)+'</b></div><div class="sbar" role="img" aria-label="'+esc(c.name)+': gaji '+rp(c.g)+', titipan '+rp(c.t)+'"><i class="g" style="width:'+(c.g/mxe*100)+'%"></i><i class="t" style="width:'+(c.t/mxe*100)+'%"></i></div><div class="l2"><span>Gaji'+(c.paid?'':' (estimasi)')+' '+rp(c.g)+'</span><span>Titipan '+rp(c.t)+'</span></div></button>').join('')+'</div></section>'+
-    '<section class="sec"><div class="sech"><h2>Empat periode terakhir</h2></div><div class="group pad">'+periodsChart()+'<div class="leg" style="padding:8px 0 0"><span><i class="sw g"></i>Gaji</span><span><i class="sw t"></i>Titipan belanja</span><span>Ketuk batang untuk pindah periode</span></div></div></section>';
+    body='<div class="cols"><div><section class="sec" style="padding-top:18px"><div class="group pad"><div class="muted" style="font-size:14px">Total pengeluaran periode ini</div><div class="big num">'+rp(tot)+'</div><div class="leg2"><div><span><i class="sw g"></i>Gaji'+(est?' (estimasi)':'')+'</span><b class="num">'+rp(gaji)+'</b></div><div><span><i class="sw t"></i>Titipan belanja</span><b class="num">'+rp(titip)+'</b></div></div></div></section>'+
+    '<section class="sec"><div class="sech"><h2>Per pegawai</h2></div><div class="group">'+cards.map(c=>'<button class="erow" data-act="fe-go" data-v="'+c.u+'"><div class="l1">'+av(c.u,40)+'<b>'+esc(c.name)+'</b><b class="num">'+rp(c.g+c.t)+'</b></div><div class="sbar" role="img" aria-label="'+esc(c.name)+': gaji '+rp(c.g)+', titipan '+rp(c.t)+'"><i class="g" style="width:'+(c.g/mxe*100)+'%"></i><i class="t" style="width:'+(c.t/mxe*100)+'%"></i></div><div class="l2"><span>Gaji'+(c.paid?'':' (estimasi)')+' '+rp(c.g)+'</span><span>Titipan '+rp(c.t)+'</span></div></button>').join('')+'</div></section></div>'+
+    '<section class="sec"><div class="sech"><h2>Empat periode terakhir</h2></div><div class="group pad">'+periodsChart()+'<div class="leg" style="padding:8px 0 0"><span><i class="sw g"></i>Gaji</span><span><i class="sw t"></i>Titipan belanja</span><span>Ketuk batang untuk pindah periode</span></div></div></section></div>';
   }else if(S.ms==='gaji'){
     body='<div style="height:12px"></div>'+empChips()+'<div style="height:6px"></div>'+(e==='all'?payAll(per):payOne(e,per));
   }else{
     const list=expIn(per,e).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.id-a.id),titip=sumAmt(list);
-    body='<div style="height:12px"></div>'+empChips()+'<section class="sec" style="padding-top:18px"><div class="group pad"><div class="muted" style="font-size:14px">Titipan belanja'+(e==='all'?'':' '+esc(nm(e)))+'</div><div class="big num">'+rp(titip)+'</div></div></section>'+owedBox(e)+'<section class="sec"><div class="sech"><h2>Daftar titipan</h2><button class="lnk" data-act="exp-open" data-v="new">Catat titipan</button></div>'+(list.length?'<div class="group">'+list.map(x=>expRow(x)).join('')+'</div>':'<div class="group pad muted">Belum ada titipan belanja di periode ini. Ketuk "Catat titipan" untuk menambah.</div>')+'</section>';
+    body='<div style="height:12px"></div>'+empChips()+'<div class="cols"><div><section class="sec" style="padding-top:18px"><div class="group pad"><div class="muted" style="font-size:14px">Titipan belanja'+(e==='all'?'':' '+esc(nm(e)))+'</div><div class="big num">'+rp(titip)+'</div></div></section>'+owedBox(e)+'</div><section class="sec"><div class="sech"><h2>Daftar titipan</h2><button class="lnk" data-act="exp-open" data-v="new">Catat titipan</button></div>'+(list.length?'<div class="group">'+list.map(x=>expRow(x)).join('')+'</div>':'<div class="group pad muted">Belum ada titipan belanja di periode ini. Ketuk "Catat titipan" untuk menambah.</div>')+'</section></div>';
   }
   return topbar('','Keuangan')+periodNav(S.ek,'ek')+'<div style="height:14px"></div>'+seg+body;
 }
@@ -266,8 +281,8 @@ function payAll(per){
   let tot=0;const rows=emps().map(x=>{const c=calcPeriod(x.u,per,S.today),paid=S.pays.find(p=>p.u===x.u&&p.key===per.key),sal=salaryFor(x.u,per);tot+=sal.amt;
     return '<button class="row" data-act="fe-go" data-v="'+x.u+'">'+av(x.u,44)+'<div class="rmain"><b>'+esc(x.name)+'</b><span>'+c.days+' hari, tarif '+rp(rateOn(x.u,per.end<S.today?per.end:S.today))+'</span></div><div class="rr num">'+rp(sal.amt)+(paid?tag('ok','Dibayar'):tag('mute','Belum dibayar'))+'</div></button>';}).join('');
   const hist=S.pays.slice().sort((a,b)=>a.key===b.key?(a.u<b.u?-1:1):(b.key<a.key?-1:1));
-  return '<section class="sec" style="padding-top:18px"><div class="sech"><h2>Gaji periode ini</h2></div><div class="group">'+rows+'<div class="kv"><span>Total</span><b class="num">'+rp(tot)+'</b></div></div></section>'+
-  '<section class="sec"><div class="sech"><h2>Riwayat gajian</h2></div>'+histList(hist,true)+'</section>';
+  return '<div class="cols"><section class="sec" style="padding-top:18px"><div class="sech"><h2>Gaji periode ini</h2></div><div class="group">'+rows+'<div class="kv"><span>Total</span><b class="num">'+rp(tot)+'</b></div></div></section>'+
+  '<section class="sec"><div class="sech"><h2>Riwayat gajian</h2></div>'+histList(hist,true)+'</section></div>';
 }
 function histList(items,showName){
   if(!items.length)return '<div class="group pad muted">Belum ada riwayat gaji.</div>';
@@ -280,23 +295,23 @@ function breakdown(u,per,c){
 function payOne(u,per){
   const c=calcPeriod(u,per,S.today),paid=S.pays.find(p=>p.u===u&&p.key===per.key);
   const hist=S.pays.filter(p=>p.u===u).sort((a,b)=>b.key<a.key?-1:1);
-  return '<section class="sec" style="padding-top:18px"><div class="group pad"><div class="top" style="padding:0;align-items:flex-start"><div><div class="muted" style="font-size:14px">Simulasi gaji '+esc(nm(u))+'</div><div class="big num">'+rp(c.total)+'</div></div>'+av(u,48)+'</div><div class="muted" style="font-size:14px;margin-top:6px">'+c.days+' hari hadir, '+c.absent+' hari kerja tidak masuk. Jika masuk semua hari kerja sampai '+fshort(per.end)+': '+rp(projection(u,per,c))+'.</div></div></section>'+
+  return '<div class="cols"><div><section class="sec" style="padding-top:18px"><div class="group pad"><div class="top" style="padding:0;align-items:flex-start"><div><div class="muted" style="font-size:14px">Simulasi gaji '+esc(nm(u))+'</div><div class="big num">'+rp(c.total)+'</div></div>'+av(u,48)+'</div><div class="muted" style="font-size:14px;margin-top:6px">'+c.days+' hari hadir, '+c.absent+' hari kerja tidak masuk. Jika masuk semua hari kerja sampai '+fshort(per.end)+': '+rp(projection(u,per,c))+'.</div></div></section>'+
   '<section class="sec"><div class="sech"><h2>Rincian</h2></div>'+breakdown(u,per,c)+'</section>'+
-  '<section class="sec"><button class="btn block" data-act="pay-open" data-v="'+u+'">'+(paid?'Ubah catatan pembayaran':'Catat gaji dibayarkan')+'</button>'+(paid?'<div class="muted" style="font-size:14px;margin-top:8px;text-align:center">Tercatat '+rp(paid.actual)+' pada '+fd(paid.paidOn)+'</div>':'')+'</section>'+
-  '<section class="sec"><div class="sech"><h2>Riwayat gajian '+esc(nm(u))+'</h2></div>'+histList(hist,false)+'</section>';
+  '<section class="sec"><button class="btn block" data-act="pay-open" data-v="'+u+'">'+(paid?'Ubah catatan pembayaran':'Catat gaji dibayarkan')+'</button>'+(paid?'<div class="muted" style="font-size:14px;margin-top:8px;text-align:center">Tercatat '+rp(paid.actual)+' pada '+fd(paid.paidOn)+'</div>':'')+'</section></div>'+
+  '<section class="sec"><div class="sech"><h2>Riwayat gajian '+esc(nm(u))+'</h2></div>'+histList(hist,false)+'</section></div>';
 }
 function payPeg(){
   const u=S.uid,per=periodOf(S.today),c=calcPeriod(u,per,S.today);
   const hist=S.pays.filter(p=>p.u===u).sort((a,b)=>b.key<a.key?-1:1);
-  return topbar('','Gaji')+'<section class="sec" style="padding-top:6px"><div class="group pad"><div class="muted" style="font-size:14px">Gaji sementara, periode '+per.label+'</div><div class="big num">'+rp(c.total)+'</div><div class="muted" style="font-size:14px;margin-top:6px">Hitungan dari absensi. Jumlah yang dibayarkan dicatat '+esc(AN())+' saat gajian '+per.payLabel+'.</div></div></section>'+
-  '<section class="sec"><div class="sech"><h2>Rincian</h2></div>'+breakdown(u,per,c)+'</section><section class="sec"><div class="sech"><h2>Riwayat gajian</h2></div>'+histList(hist,false)+'</section>';
+  return topbar('','Gaji')+'<div class="cols"><div><section class="sec" style="padding-top:6px"><div class="group pad"><div class="muted" style="font-size:14px">Gaji sementara, periode '+per.label+'</div><div class="big num">'+rp(c.total)+'</div><div class="muted" style="font-size:14px;margin-top:6px">Hitungan dari absensi. Jumlah yang dibayarkan dicatat '+esc(AN())+' saat gajian '+per.payLabel+'.</div></div></section>'+
+  '<section class="sec"><div class="sech"><h2>Rincian</h2></div>'+breakdown(u,per,c)+'</section></div><section class="sec"><div class="sech"><h2>Riwayat gajian</h2></div>'+histList(hist,false)+'</section></div>';
 }
 function strukModel(p){
   const head=[['sep'],['kv','Nama',nm(p.u)],['kv','Periode',fshort(p.start)+' – '+fshort(p.end)+' '+p.end.slice(0,4)]];
   const who=nm(p.u).replace(/[^A-Za-z0-9]+/g,'-');
   if(S.rp==='slip'){
     const diff=p.actual-p.simulated;
-    return {title:'ABSENSI RUMAH',sub:'Slip gaji',file:'Slip-gaji-'+who+'-'+p.key,rows:head.concat(
+    return {title:BRAND.appName.toUpperCase(),sub:'Slip gaji',file:'Slip-gaji-'+who+'-'+p.key,rows:head.concat(
       [['sep'],['kv','Hari hadir',p.days+' hari'],['kv','Lembur akhir pekan',p.lembur+' hari'],['kv','Sesuai absensi',rp(p.simulated)],['kv','Bonus / potongan',diff===0?'-':(diff>0?'+':'')+rp(diff)],['sep'],['kv','DIBAYARKAN',rp(p.actual),'b'],['kv','Tanggal bayar',fd(p.paidOn)]],
       p.note?[['note',p.note]]:[],
       [['sep'],['sig',AN(),nm(p.u)],['ty','Terima kasih, '+nm(p.u)+'.']])};
@@ -305,7 +320,7 @@ function strukModel(p){
   for(let d=p.start;d<=p.end;d=addD(d,1)){const r=a[d];
     if(!r||!r.in){if(!isWE(d)&&d<S.today&&(!since||d>=since))rows.push(['kv',fd(d),'tidak masuk','warn']);continue;}
     mins+=r.out?tm(r.out)-tm(r.in):0;rows.push(['kv',fd(d)+(isWE(d)?' L':''),r.in+'  '+(r.out||'--:--')]);}
-  return {title:'ABSENSI RUMAH',sub:'Rekap absensi',file:'Rekap-absensi-'+who+'-'+p.key,rows:head.concat([['sep'],['hint','Tanggal, masuk, pulang. L = lembur']],rows,[['sep'],['kv','Hari hadir',p.days+' hari'],['kv','Total jam',dur(mins),'b'],['ty','Terima kasih, '+nm(p.u)+'.']])};
+  return {title:BRAND.appName.toUpperCase(),sub:'Rekap absensi',file:'Rekap-absensi-'+who+'-'+p.key,rows:head.concat([['sep'],['hint','Tanggal, masuk, pulang. L = lembur']],rows,[['sep'],['kv','Hari hadir',p.days+' hari'],['kv','Total jam',dur(mins),'b'],['ty','Terima kasih, '+nm(p.u)+'.']])};
 }
 function strukHtml(m){
   return '<div class="struk"><div class="st"><b>'+esc(m.title)+'</b><span>'+esc(m.sub)+'</span></div>'+m.rows.map(r=>{
@@ -379,9 +394,9 @@ function savePdf(){
 function slipView(){
   const p=S.pays.find(x=>x.id===+S.subArg);if(!p)return '';
   const adm=isAdmin();
-  return '<button class="back" data-act="back">'+ic('left',20)+'Kembali</button><div class="top" style="padding-top:0"><div class="hi"><small>'+esc(nm(p.u))+'</small><b>Gajian '+fshort(p.end)+' '+p.end.slice(0,4)+'</b></div></div>'+
+  return '<div class="narrow"><button class="back" data-act="back">'+ic('left',20)+'Kembali</button><div class="top" style="padding-top:0"><div class="hi"><small>'+esc(nm(p.u))+'</small><b>Gajian '+fshort(p.end)+' '+p.end.slice(0,4)+'</b></div></div>'+
   '<div class="seg" role="group" aria-label="Jenis laporan"><button data-act="rp" data-v="slip" aria-pressed="'+(S.rp==='slip')+'">Slip gaji</button><button data-act="rp" data-v="rekap" aria-pressed="'+(S.rp==='rekap')+'">Rekap absensi</button></div><div style="height:16px"></div>'+strukHtml(strukModel(p))+
-  (adm?'<div class="sec" style="display:flex;flex-direction:column;gap:10px"><button class="btn block" data-act="share-jpg">'+ic('share',20)+'Bagikan ke WhatsApp</button><div class="grid2"><button class="btn soft" data-act="save-pdf">'+ic('file',20)+'Simpan PDF</button><button class="btn soft" data-act="save-jpg">'+ic('file',20)+'Simpan JPG</button></div></div>':'');
+  (adm?'<div class="sec" style="display:flex;flex-direction:column;gap:10px"><button class="btn block" data-act="share-jpg">'+ic('share',20)+'Bagikan ke WhatsApp</button><div class="grid2"><button class="btn soft" data-act="save-pdf">'+ic('file',20)+'Simpan PDF</button><button class="btn soft" data-act="save-jpg">'+ic('file',20)+'Simpan JPG</button></div></div>':'')+'</div>';
 }
 
 function notesView(){
@@ -410,6 +425,8 @@ function settingsView(){
   return '<button class="back" data-act="back">'+ic('left',20)+'Kembali</button>'+topbar('','Pengaturan')+
   '<section class="sec" style="padding-top:6px"><div class="group pad" style="display:flex;flex-direction:column;gap:18px"><div class="fld"><label for="pdy">Tanggal gajian tiap bulan</label><select id="pdy" data-cfg="payDay">'+Array.from({length:28},(_,i)=>'<option value="'+(i+1)+'"'+(S.cfg.payDay===i+1?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select><span class="hint">Hitungan gaji mulai tanggal '+(S.cfg.payDay+1)+' bulan lalu sampai tanggal '+S.cfg.payDay+' bulan ini. Berlaku untuk semua pegawai.</span></div>'+
   '<div class="fld"><label for="wm">Tarif jika masuk Sabtu atau Minggu</label><select id="wm" data-cfg="weekendMult"><option value="1"'+(S.cfg.weekendMult===1?' selected':'')+'>Sama dengan tarif harian</option><option value="1.5"'+(S.cfg.weekendMult===1.5?' selected':'')+'>1,5 × tarif harian</option><option value="2"'+(S.cfg.weekendMult===2?' selected':'')+'>2 × tarif harian</option><option value="0"'+(S.cfg.weekendMult===0?' selected':'')+'>Tidak dibayar</option></select></div></div></section>'+
+  '<section class="sec"><div class="sech"><h2>Tampilan aplikasi</h2></div><div class="group pad" style="display:flex;flex-direction:column;gap:18px"><div class="fld"><label for="ban">Nama aplikasi</label><input id="ban" maxlength="40" value="'+esc(BRAND.appName)+'"><span class="hint">Tampil di halaman login, menu samping, dan judul slip gaji.</span></div>'+
+  '<div class="fld"><label for="btg">Teks di halaman login</label><textarea id="btg" maxlength="160" style="min-height:88px">'+esc(BRAND.tagline)+'</textarea></div><div id="berr" class="err" role="alert"></div><button class="btn" data-act="brand-save">Simpan tampilan</button></div></section>'+
   '<section class="sec"><div class="group"><button class="row" data-act="export"><span class="ico">'+ic('file',22)+'</span><div class="rmain"><b>Unduh cadangan data</b><span>Absensi, gaji, titipan, dan catatan (file JSON)</span></div></button></div></section>';
 }
 
@@ -491,6 +508,7 @@ function goLogin(msg){const u=S.loginU;S=Object.assign(freshUI(),{loading:false,
 function applyData(d,keepUI){
   TZ=d.tz||TZ;
   const c=clock(),first=!keepUI||!S.uid;
+  setBrand(d.cfg);
   S.uid=d.me.u;S.cfg=d.cfg;S.users=d.users;S.att=d.att;S.pays=d.pays;S.exp=d.exp;S.notes=d.notes;S.today=c.today;S.now=c.now;S.loading=false;
   if(first){S.tab='home';S.sub=null;S.subArg=null;S.fe='all';S.rm='week';S.ms='ring';S.ws=monday(S.today);S.sd=S.today;S.pk=periodOf(S.today).key;S.ek=S.pk;}
 }
@@ -532,7 +550,8 @@ function render(){
   else if(S.sub==='staff')h=staffView();
   else if(S.sub==='settings')h=settingsView();
   else{const adm=isAdmin();const m={home:adm?homeAdmin:homePeg,recap:recapView,pay:payPeg,titip:titipPeg,notes:notesView,money:moneyView,more:moreView};h=(m[S.tab]||m.home)();}
-  sc.innerHTML=h;sc.scrollTop=st;
+  const wide=!S.sub&&['home','recap','money','pay','titip'].indexOf(S.tab)>=0;
+  sc.innerHTML='<div class="page'+(wide?' wide':'')+'">'+h+'</div>';sc.scrollTop=st;
 }
 let tt;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3500);}
@@ -552,6 +571,12 @@ const val=id=>{const e=document.getElementById(id);return e?e.value:'';};
 async function act(a,v){
   switch(a){
     case 'logout':await api('POST','/api/logout',null,{quiet:true});goLogin('');break;
+    case 'theme':setTheme(curTheme()==='dark'?'light':'dark');break;
+    case 'brand-save':{
+      const n=val('ban').trim(),t=val('btg').trim(),e=$('#berr');
+      if(!n){e.textContent='Nama aplikasi wajib diisi.';break;}
+      if(!t){e.textContent='Teks halaman login wajib diisi.';break;}
+      await mut(()=>api('PUT','/api/brand',{appName:n,tagline:t}),'Tampilan aplikasi tersimpan',{errEl:'#berr'});break;}
     case 'tab':S.tab=v;S.sub=null;S.fe='all';render();break;
     case 'sub':S.tab='more';S.sub=v;render();break;
     case 'back':S.sub=null;render();break;
@@ -676,6 +701,8 @@ document.addEventListener('input',e=>{
   if(e.target.id==='q'){S.q=e.target.value;$('#noteList').innerHTML=noteList();}
   if(e.target.id==='pa')updDiff();
 });
+setBrand();
 render();
+api('GET','/api/brand',null,{quiet:true}).then(r=>{if(r.ok&&!S.uid){setBrand(r.data);render();}});
 load(false,true);
 })();

@@ -43,3 +43,13 @@ const cr2=await fetch(B+'/api/cron',{headers:{authorization:'Bearer '+(process.e
 const ping=await fetch(B+'/api/health');ok(ping.status===200,'health ok');
 const nf=await fetch(B+'/api/tidak-ada',{headers:{cookie:adm}});ok([401,404].includes(nf.status),'rute tak dikenal ditolak '+nf.status);
 const gm=await fetch(B+'/api/att',{method:'PATCH',headers:{cookie:adm}});ok(gm.status===405,'metode PATCH 405');
+
+// nama aplikasi dan teks halaman login (login ulang: cookie admin lama sudah tidak berlaku setelah ganti kata sandi)
+const admB=(await call('POST','/api/login',{u:'ibu',p:'password-baru-1'},'')).sc.split(';')[0];
+let br=await call('GET','/api/brand',null,'');ok(br.s===200&&br.j.appName==='B9 Dashboard'&&/Catatan Penting/.test(br.j.tagline),'brand publik, nilai bawaan');
+br=await call('PUT','/api/brand',{appName:'X',tagline:'y'},oma);ok(br.s===403,'pegawai tidak bisa ubah brand');
+br=await call('PUT','/api/brand',{appName:'  ',tagline:'y'},admB);ok(br.s===400,'nama aplikasi kosong ditolak');
+br=await call('PUT','/api/brand',{appName:'A'.repeat(41),tagline:'y'},admB);ok(br.s===400,'nama aplikasi terlalu panjang ditolak');
+br=await call('PUT','/api/brand',{appName:' Rumah Kita ',tagline:'Halo <b>semua</b>'},admB);ok(br.s===200,'admin ubah brand');
+br=await call('GET','/api/brand',null,'');ok(br.j.appName==='Rumah Kita'&&br.j.tagline==='Halo <b>semua</b>','brand tersimpan (dirapikan)');
+br=await call('GET','/api/bootstrap',null,admB);ok(br.j.cfg.appName==='Rumah Kita'&&typeof br.j.cfg.payDay==='number'&&typeof br.j.cfg.weekendMult==='number','bootstrap: brand teks, pengaturan lain tetap angka');
