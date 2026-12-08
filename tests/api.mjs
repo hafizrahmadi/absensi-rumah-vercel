@@ -53,3 +53,11 @@ br=await call('PUT','/api/brand',{appName:'A'.repeat(41),tagline:'y'},admB);ok(b
 br=await call('PUT','/api/brand',{appName:' Rumah Kita ',tagline:'Halo <b>semua</b>'},admB);ok(br.s===200,'admin ubah brand');
 br=await call('GET','/api/brand',null,'');ok(br.j.appName==='Rumah Kita'&&br.j.tagline==='Halo <b>semua</b>','brand tersimpan (dirapikan)');
 br=await call('GET','/api/bootstrap',null,admB);ok(br.j.cfg.appName==='Rumah Kita'&&typeof br.j.cfg.payDay==='number'&&typeof br.j.cfg.weekendMult==='number','bootstrap: brand teks, pengaturan lain tetap angka');
+
+// hapus catatan gaji dibayarkan
+let pz=await call('PUT','/api/pays',{u:'oma',key:'2026-11',actual:500000,note:'coba',paidOn:'2026-11-16'},admB);ok(pz.s===200,'admin catat gaji untuk dihapus');
+pz=await call('GET','/api/bootstrap',null,admB);const payX=pz.j.pays.find(x=>x.u==='oma'&&x.key==='2026-11');const attN=Object.keys(pz.j.att.oma).length;ok(!!payX,'catatan gaji ada');
+pz=await call('DELETE','/api/pays/'+payX.id,null,oma);ok(pz.s===403,'pegawai tidak bisa hapus gaji');
+pz=await call('DELETE','/api/pays/'+payX.id,null,admB);ok(pz.s===200,'admin hapus catatan gaji');
+pz=await call('DELETE','/api/pays/'+payX.id,null,admB);ok(pz.s===404,'hapus kedua kali 404');
+pz=await call('GET','/api/bootstrap',null,admB);ok(!pz.j.pays.some(x=>x.id===payX.id)&&Object.keys(pz.j.att.oma).length===attN,'gaji hilang, absensi tetap');
