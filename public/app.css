@@ -139,6 +139,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 [hidden]{display:none!important}
 .owed b{white-space:nowrap;flex:none}
+.proof{display:flex;flex-direction:column;gap:10px}
+.proof img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:14px;border:1.5px solid var(--line);background:var(--surface)}
+.proof .btn.sm{justify-content:center}
+.pf-alt{display:flex;flex-direction:column;gap:10px}
+.proof-sec{padding-top:18px}
 .owed{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:14px;padding:12px 14px;border:0;border-radius:14px;background:var(--warnBg);color:var(--warn);font:600 14.5px var(--f);text-align:left}
 button.owed{cursor:pointer}
 .nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--hair);padding:0 4px 2px}

@@ -68,6 +68,9 @@ Di HP, buka alamat itu lalu **Tambahkan ke layar utama**.
 - **Supabase gratis tidak punya backup otomatis.** Sebagai gantinya, tugas harian yang sama menyimpan
   salinan seluruh data ke tabel `app.backups` (14 hari terakhir). Itu masih di database yang sama,
   jadi **tetap unduh cadangan JSON** dari menu Pengaturan sebulan sekali dan simpan di laptop atau Google Drive.
+- **Foto bukti pembayaran gaji** disimpan di tabel `app.pay_proofs` (dikecilkan di HP jadi ±150–400 KB per foto,
+  maksimal 1 MB). Tabel ini dibuat otomatis saat pertama dipakai. Foto tidak ikut cadangan JSON dan `app.backups`
+  supaya cadangan tetap kecil; database Supabase gratis (500 MB) cukup untuk ribuan foto.
 - **Vercel Hobby khusus pemakaian pribadi non-komersial.** Aplikasi rumah tangga ini termasuk.
   Tugas terjadwal di Hobby hanya bisa sekali sehari dan jamnya bisa bergeser dalam jam yang dijadwalkan.
 - Kuota gratis (500 MB database, dll.) jauh di atas kebutuhan 2 pengguna.

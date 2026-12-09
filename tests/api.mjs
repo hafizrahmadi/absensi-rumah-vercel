@@ -61,3 +61,22 @@ pz=await call('DELETE','/api/pays/'+payX.id,null,oma);ok(pz.s===403,'pegawai tid
 pz=await call('DELETE','/api/pays/'+payX.id,null,admB);ok(pz.s===200,'admin hapus catatan gaji');
 pz=await call('DELETE','/api/pays/'+payX.id,null,admB);ok(pz.s===404,'hapus kedua kali 404');
 pz=await call('GET','/api/bootstrap',null,admB);ok(!pz.j.pays.some(x=>x.id===payX.id)&&Object.keys(pz.j.att.oma).length===attN,'gaji hilang, absensi tetap');
+
+// foto bukti pembayaran gaji
+const jpg='data:image/jpeg;base64,'+Buffer.concat([Buffer.from([0xff,0xd8,0xff,0xe0]),Buffer.alloc(300*1024,7)]).toString('base64');
+let pf=await call('PUT','/api/pays',{u:'oma',key:'2026-11',actual:500000,paidOn:'2026-11-16'},admB);ok(pf.s===200&&Number.isInteger(pf.j.id),'catat gaji mengembalikan id');
+const pid=pf.j.id;
+pf=await call('PUT','/api/pays/'+pid+'/proof',{img:jpg},oma);ok(pf.s===403,'pegawai tidak bisa unggah foto bukti');
+pf=await call('PUT','/api/pays/'+pid+'/proof',{img:'data:image/jpeg;base64,'+Buffer.from('bukan foto').toString('base64')},admB);ok(pf.s===400,'file bukan foto ditolak');
+pf=await call('PUT','/api/pays/'+pid+'/proof',{img:'data:image/jpeg;base64,'+Buffer.concat([Buffer.from([0xff,0xd8,0xff]),Buffer.alloc(1100*1024)]).toString('base64')},admB);ok(pf.s===400||pf.s===413,'foto > 1 MB ditolak ('+pf.s+')');
+pf=await call('PUT','/api/pays/'+pid+'/proof',{img:jpg},admB);ok(pf.s===200,'admin unggah foto bukti 300 KB');
+pf=await call('GET','/api/bootstrap',null,admB);ok(!!pf.j.pays.find(x=>x.id===pid).proof,'bootstrap admin tahu ada foto');
+pf=await call('GET','/api/bootstrap',null,oma);ok(!!pf.j.pays.find(x=>x.id===pid).proof,'bootstrap pegawai tahu ada foto');
+let fr=await fetch(B+'/api/pays/'+pid+'/proof',{headers:{cookie:oma}});let fb=Buffer.from(await fr.arrayBuffer());
+ok(fr.status===200&&fr.headers.get('content-type')==='image/jpeg'&&fb.length===300*1024+4&&fb[0]===0xff,'pegawai bisa lihat foto bukti miliknya');
+fr=await fetch(B+'/api/pays/'+pid+'/proof',{headers:{cookie:''}});ok(fr.status===401,'tanpa login tidak bisa lihat foto');
+pf=await call('PUT','/api/pays',{u:'oma',key:'2026-11',actual:510000,paidOn:'2026-11-16'},admB);ok(pf.j.id===pid,'ubah gaji: id tetap, foto tetap');
+pf=await call('DELETE','/api/pays/'+pid+'/proof',null,admB);ok(pf.s===200,'admin hapus foto bukti');
+fr=await fetch(B+'/api/pays/'+pid+'/proof',{headers:{cookie:admB}});ok(fr.status===404,'foto sudah terhapus');
+await call('PUT','/api/pays/'+pid+'/proof',{img:jpg},admB);
+pf=await call('DELETE','/api/pays/'+pid,null,admB);fr=await fetch(B+'/api/pays/'+pid+'/proof',{headers:{cookie:admB}});ok(pf.s===200&&fr.status===404,'hapus gaji ikut menghapus fotonya');
