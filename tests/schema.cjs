@@ -9,7 +9,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await db.exec(SCHEMA); await db.exec(SCHEMA);
   ok(true, 'skema dijalankan dua kali tanpa error');
   const t = await db.q("SELECT c.relname, c.relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='app' AND c.relkind='r'");
-  ok(t.length === 9 && t.every(r => r.relrowsecurity), 'RLS aktif di ' + t.length + ' tabel: ' + t.map(r => r.relname).join(','));
+  ok(t.length === 10 && t.every(r => r.relrowsecurity), 'RLS aktif di ' + t.length + ' tabel: ' + t.map(r => r.relname).join(','));
   const pub = await db.q("SELECT count(*)::int c FROM pg_tables WHERE schemaname='public'");
   ok(pub[0].c === 0, 'tidak ada tabel di schema public');
   ok(await seedIfEmpty(app.hashPw, process.env) === true, 'seed pertama membuat data');

@@ -70,7 +70,9 @@ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12"
 search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
 logo:'<path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10v9.5h12V10"/><path d="M9.5 14.5l2 2 3.5-4"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
-moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'
+moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+img:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 8.5"/>'
 };
 const ic=(n,s,w)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.9)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[n]+'</svg>';
 const ORN='<svg class="orn" width="220" height="220" viewBox="0 0 220 220" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="110" cy="110" r="100"/><circle cx="110" cy="110" r="76"/><circle cx="110" cy="110" r="52"/><circle cx="110" cy="110" r="28"/></svg>';
@@ -318,7 +320,7 @@ function payOne(u,per){
   const hist=S.pays.filter(p=>p.u===u).sort((a,b)=>b.key<a.key?-1:1);
   return '<div class="cols"><div><section class="sec" style="padding-top:18px"><div class="group pad"><div class="top" style="padding:0;align-items:flex-start"><div><div class="muted" style="font-size:14px">Simulasi gaji '+esc(nm(u))+'</div><div class="big num">'+rp(c.total)+'</div></div>'+av(u,48)+'</div><div class="muted" style="font-size:14px;margin-top:6px">'+hadirTxt(c.days,c.lembur)+', '+c.absent+' hari kerja tidak masuk. Jika masuk semua hari kerja sampai '+fshort(per.end)+': '+rp(projection(u,per,c))+'.</div></div></section>'+
   '<section class="sec"><div class="sech"><h2>Rincian</h2></div>'+breakdown(u,per,c)+'</section>'+
-  '<section class="sec"><button class="btn block" data-act="pay-open" data-v="'+u+'">'+(paid?'Ubah catatan pembayaran':'Catat gaji dibayarkan')+'</button>'+(paid?'<div class="muted" style="font-size:14px;margin-top:8px;text-align:center">Tercatat '+rp(paid.actual)+' pada '+fd(paid.paidOn)+'</div><button class="btn ghost block" style="margin-top:10px" data-act="pay-del" data-v="'+paid.id+'">'+ic('trash',20)+'Hapus catatan pembayaran</button>':'')+'</section></div>'+
+  '<section class="sec"><button class="btn block" data-act="pay-open" data-v="'+u+'">'+(paid?'Ubah catatan pembayaran':'Catat gaji dibayarkan')+'</button>'+(paid?'<div class="muted" style="font-size:14px;margin-top:8px;text-align:center">Tercatat '+rp(paid.actual)+' pada '+fd(paid.paidOn)+(paid.proof?', dengan foto bukti':', belum ada foto bukti')+'</div><button class="btn ghost block" style="margin-top:10px" data-act="pay-del" data-v="'+paid.id+'">'+ic('trash',20)+'Hapus catatan pembayaran</button>':'')+'</section></div>'+
   '<section class="sec"><div class="sech"><h2>Riwayat gajian '+esc(nm(u))+'</h2></div>'+histList(hist,false)+'</section></div>';
 }
 function payPeg(){
@@ -423,10 +425,15 @@ function slipView(){
   const p=S.pays.find(x=>x.id===+S.subArg);if(!p)return '';
   const adm=isAdmin();
   return '<div class="narrow"><button class="back" data-act="back">'+ic('left',20)+'Kembali</button><div class="top" style="padding-top:0"><div class="hi"><small>'+esc(nm(p.u))+'</small><b>Gajian '+fshort(p.end)+' '+p.end.slice(0,4)+'</b></div></div>'+
-  '<div class="seg" role="group" aria-label="Jenis laporan"><button data-act="rp" data-v="slip" aria-pressed="'+(S.rp==='slip')+'">Slip gaji</button><button data-act="rp" data-v="rekap" aria-pressed="'+(S.rp==='rekap')+'">Rekap absensi</button></div><div style="height:16px"></div>'+strukHtml(strukModel(p))+
+  '<div class="seg" role="group" aria-label="Jenis laporan"><button data-act="rp" data-v="slip" aria-pressed="'+(S.rp==='slip')+'">Slip gaji</button><button data-act="rp" data-v="rekap" aria-pressed="'+(S.rp==='rekap')+'">Rekap absensi</button></div><div style="height:16px"></div>'+strukHtml(strukModel(p))+slipProof(p,adm)+
   (adm?'<div class="sec" style="display:flex;flex-direction:column;gap:10px"><button class="btn block" data-act="share-jpg">'+ic('share',20)+'Bagikan ke WhatsApp</button><div class="grid2"><button class="btn soft" data-act="save-pdf">'+ic('file',20)+'Simpan PDF</button><button class="btn soft" data-act="save-jpg">'+ic('file',20)+'Simpan JPG</button></div><button class="btn ghost block" data-act="pay-del" data-v="'+p.id+'">'+ic('trash',20)+'Hapus catatan gaji ini</button></div>':'')+'</div>';
 }
 
+function slipProof(p,adm){
+  if(p.proof)return '<section class="sec proof-sec"><div class="sech"><h2>Bukti pembayaran</h2></div><div class="proof"><a href="'+proofUrl(p)+'" target="_blank" rel="noopener"><img src="'+proofUrl(p)+'" alt="Foto bukti pembayaran gaji '+esc(nm(p.u))+'"></a>'+
+    (adm?'<div class="grid2"><button class="btn soft sm" data-act="sf-swap">'+ic('img',18)+'Ganti foto</button><button class="btn soft sm" data-act="sf-del" data-v="'+p.id+'">'+ic('trash',18)+'Hapus foto</button></div><div class="pf-alt" hidden>'+pickBtns('sfCam','sfGal')+'</div>':'<span class="muted" style="font-size:14px">Ketuk foto untuk memperbesar.</span>')+'</div></section>';
+  return adm?'<section class="sec proof-sec"><div class="sech"><h2>Bukti pembayaran</h2></div><div class="group pad" style="display:flex;flex-direction:column;gap:12px"><span class="muted" style="font-size:14px">Belum ada foto bukti. Tambahkan foto bukti transfer atau tanda terima.</span>'+pickBtns('sfCam','sfGal')+'</div></section>':'';
+}
 function notesView(){
   const adm=isAdmin(),cats=['Semua','Tutorial','Resep','Pengingat'];
   return (adm?'<button class="back" data-act="back">'+ic('left',20)+'Kembali</button>':'')+topbar('','Catatan',adm?'<button class="btn sm" data-act="note-edit" data-v="new">'+ic('plus',18,2.2)+'Baru</button>':'')+
@@ -481,12 +488,39 @@ function admEditSheet(u,d){
   '<div class="fld"><label for="ao">Jam pulang</label><div class="inl"><input id="ao" type="time" value="'+(r.out||'')+'"><button class="btn soft sm" data-act="adm-now" data-v="ao">Sekarang</button></div><span class="hint">Kosongkan jika belum pulang.</span></div><div id="aerr" class="err" role="alert"></div>'+
   '<div class="grid2"><button class="btn ghost" data-act="sheet-close">Batal</button><button class="btn" data-act="adm-save">Simpan</button></div>');
 }
+/* ---------- foto bukti pembayaran ---------- */
+const proofUrl=p=>'/api/pays/'+p.id+'/proof?v='+encodeURIComponent(p.proof||'');
+let PF={mode:'keep',data:''};   // isi form gaji: keep = foto lama tetap, new = foto baru, remove = hapus
+async function shrinkImg(file){
+  if(!file||!/^image\//.test(file.type||'image/'))throw new Error('Pilih file foto.');
+  const url=URL.createObjectURL(file);
+  try{
+    const im=new Image();
+    await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error('Foto tidak bisa dibuka. Coba foto JPG atau PNG.'));im.src=url;});
+    let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,1600/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+    let d='',q=0.82;
+    do{d=cv.toDataURL('image/jpeg',q);q-=0.12;}while(d.length>1300000&&q>0.3);
+    if(d.length>1300000)throw new Error('Foto terlalu besar. Coba foto lain.');
+    return d;
+  }finally{URL.revokeObjectURL(url);}
+}
+const pickBtns=(cam,gal)=>'<div class="grid2"><button class="btn soft" data-act="pick" data-v="'+cam+'">'+ic('cam',20)+'Ambil foto</button><button class="btn soft" data-act="pick" data-v="'+gal+'">'+ic('img',20)+'Dari galeri</button></div>'+
+  '<input type="file" id="'+cam+'" accept="image/*" capture="environment" hidden><input type="file" id="'+gal+'" accept="image/*" hidden>';
+function proofBox(paid){
+  const src=PF.mode==='new'?PF.data:(PF.mode==='keep'&&paid&&paid.proof?proofUrl(paid):'');
+  if(src)return '<div class="proof"><img src="'+esc(src)+'" alt="Bukti pembayaran"><div class="grid2"><button class="btn soft sm" data-act="pf-swap">'+ic('img',18)+'Ganti foto</button><button class="btn soft sm" data-act="pf-clear">'+ic('trash',18)+'Hapus foto</button></div><div class="pf-alt" hidden>'+pickBtns('pfCam','pfGal')+'</div></div>';
+  return pickBtns('pfCam','pfGal');
+}
+function renderProofBox(){const b=$('#pfBox'),u=b&&b.dataset.u;if(!b)return;const per=periodByKey(S.ek);b.innerHTML=proofBox(S.pays.find(p=>p.u===u&&p.key===per.key));}
 function paySheet(u){
   const per=periodByKey(S.ek),c=calcPeriod(u,per,S.today),paid=S.pays.find(p=>p.u===u&&p.key===per.key);
+  PF={mode:'keep',data:''};
   openSheet('<h2>Gaji dibayarkan, '+esc(nm(u))+'</h2><div class="group"><div class="kv"><span>Simulasi sesuai absensi</span><b class="num" id="paSim" data-v="'+c.total+'">'+rp(c.total)+'</b></div></div>'+
   (per.end>S.today?'<div class="owed" style="margin-top:0" role="note"><span>Periode ini belum selesai (sampai '+fshort(per.end)+'). Pastikan gaji memang sudah dibayarkan.</span></div>':'')+
   '<div class="fld"><label for="pa">Jumlah dibayarkan (Rp)</label><input id="pa" class="money" inputmode="numeric" autocomplete="off" value="'+moneyVal(paid?paid.actual:c.total)+'"><span class="hint" id="pdiff">Sama dengan simulasi.</span></div>'+
-  '<div class="grid2"><div class="fld"><label for="pd">Tanggal bayar</label><input id="pd" type="date" value="'+(paid?paid.paidOn:(per.end<S.today?per.end:S.today))+'"></div><div class="fld"><label for="pn">Catatan</label><input id="pn" maxlength="200" placeholder="Alasan bonus / potongan" value="'+esc(paid?paid.note:'')+'"><span class="hint">Tampil di slip gaji.</span></div></div><div id="paerr" class="err" role="alert"></div>'+
+  '<div class="grid2"><div class="fld"><label for="pd">Tanggal bayar</label><input id="pd" type="date" value="'+(paid?paid.paidOn:(per.end<S.today?per.end:S.today))+'"></div><div class="fld"><label for="pn">Catatan</label><input id="pn" maxlength="200" placeholder="Alasan bonus / potongan" value="'+esc(paid?paid.note:'')+'"><span class="hint">Tampil di slip gaji.</span></div></div>'+
+  '<div class="fld"><label>Bukti pembayaran <span class="muted" style="font-weight:400">(opsional)</span></label><div id="pfBox" data-u="'+esc(u)+'">'+proofBox(paid)+'</div><span class="hint">Foto bukti transfer atau tanda terima. Bisa dilihat di slip gaji.</span></div><div id="paerr" class="err" role="alert"></div>'+
   '<div class="grid2"><button class="btn ghost" data-act="sheet-close">Batal</button><button class="btn" data-act="pay-save" data-v="'+u+'">Simpan</button></div>');
   updDiff();
 }
@@ -597,7 +631,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- aksi ---------- */
 const val=id=>{const e=document.getElementById(id);return e?e.value:'';};
-async function act(a,v){
+async function act(a,v,t){
   switch(a){
     case 'logout':await api('POST','/api/logout',null,{quiet:true});goLogin('');break;
     case 'theme':setTheme(curTheme()==='dark'?'light':'dark');break;
@@ -648,7 +682,23 @@ async function act(a,v){
     case 'pay-save':{
       const a2=num(val('pa'));
       if(!a2){$('#paerr').textContent='Isi jumlah gaji dibayarkan.';break;}
-      await mut(()=>api('PUT','/api/pays',{u:v,key:S.ek,actual:a2,note:val('pn').trim(),paidOn:val('pd')}),'Gaji '+nm(v)+' tercatat: '+rp(a2),{errEl:'#paerr'});break;}
+      const pf=PF;let warn='';
+      const ok=await mut(async()=>{
+        const r=await api('PUT','/api/pays',{u:v,key:S.ek,actual:a2,note:val('pn').trim(),paidOn:val('pd')});
+        if(!r.ok)return r;
+        let r2=null;
+        if(pf.mode==='new')r2=await api('PUT','/api/pays/'+r.data.id+'/proof',{img:pf.data});
+        else if(pf.mode==='remove')r2=await api('DELETE','/api/pays/'+r.data.id+'/proof');
+        if(r2&&!r2.ok)warn='Gaji tercatat, tapi foto gagal disimpan: '+r2.error;
+        return r;
+      },'Gaji '+nm(v)+' tercatat: '+rp(a2),{errEl:'#paerr'});
+      if(ok&&warn)toast(warn);
+      break;}
+    case 'pick':{const el=$('#'+v);if(el){el.value='';el.click();}break;}
+    case 'pf-clear':PF={mode:'remove',data:''};renderProofBox();break;
+    case 'pf-swap':case 'sf-swap':{const a=t.closest('.proof').querySelector('.pf-alt');if(a)a.hidden=!a.hidden;break;}
+    case 'sf-del':confirmSheet('Hapus foto bukti ini?','sf-del-ok',v,'Ya, hapus');break;
+    case 'sf-del-ok':await mut(()=>api('DELETE','/api/pays/'+v+'/proof'),'Foto bukti dihapus');break;
     case 'pay-del':{const p=S.pays.find(x=>x.id===+v);if(p)confirmSheet('Hapus catatan gaji ini?','pay-del-ok',v,'Ya, hapus',false,nm(p.u)+', gajian '+fshort(p.end)+' '+p.end.slice(0,4)+' ('+rp(p.actual)+'). Absensi tidak ikut terhapus; gaji periode ini kembali dihitung dari absensi dan bisa dicatat ulang.');break;}
     case 'pay-del-ok':{const ok=await mut(()=>api('DELETE','/api/pays/'+v),'Catatan gaji dihapus');if(ok&&S.sub==='slip'){S.sub=null;S.subArg=null;render();}break;}
     case 'slip':S.sub='slip';S.subArg=v;S.rp='slip';render();break;
@@ -705,7 +755,7 @@ async function act(a,v){
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act]');
-  if(t){e.preventDefault();act(t.dataset.act,t.dataset.v).catch(err=>{busy=false;console.error(err);toast('Terjadi kesalahan. Coba lagi.');});}
+  if(t){e.preventDefault();act(t.dataset.act,t.dataset.v,t).catch(err=>{busy=false;console.error(err);toast('Terjadi kesalahan. Coba lagi.');});}
 });
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='loginForm')return;
@@ -722,6 +772,13 @@ document.addEventListener('submit',async e=>{
   }finally{busy=false;}
 });
 document.addEventListener('change',async e=>{
+  const id=e.target.id;
+  if(id==='pfCam'||id==='pfGal'||id==='sfCam'||id==='sfGal'){
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    let d;try{d=await shrinkImg(f);}catch(er){toast(er.message);return;}
+    if(id[0]==='p'){PF={mode:'new',data:d};renderProofBox();return;}
+    const pid=S.subArg;await mut(()=>api('PUT','/api/pays/'+pid+'/proof',{img:d}),'Foto bukti tersimpan');return;
+  }
   const k=e.target.dataset&&e.target.dataset.cfg;if(!k)return;
   const body={payDay:k==='payDay'?+e.target.value:S.cfg.payDay,weekendMult:k==='weekendMult'?parseFloat(e.target.value):S.cfg.weekendMult};
   const ok=await mut(()=>api('PUT','/api/config',body),'Pengaturan tersimpan');
