@@ -481,11 +481,24 @@ function daySheet(u,d){
   '<div class="group"><div class="kv"><span>Status</span><b>'+s.t+'</b></div><div class="kv"><span>Masuk</span><b class="num">'+(r&&r.in?r.in:'-')+'</b></div><div class="kv"><span>Pulang</span><b class="num">'+(r&&r.out?r.out:'-')+'</b></div>'+(r&&r.in&&r.out?'<div class="kv"><span>Lama kerja</span><b>'+dur(tm(r.out)-tm(r.in))+'</b></div>':'')+(r&&r.in?'<div class="kv"><span>Dihitung gaji</span><b class="num">'+rp(Math.round(rateOn(u,d)*(we?S.cfg.weekendMult:1)))+'</b></div>':'')+'</div>'+
   (adm&&d<=S.today?'<button class="btn" data-act="adm-edit" data-v="'+u+'|'+d+'">'+ic('edit',20)+(r?'Ubah catatan':'Catat absensi')+'</button>'+(r?'<button class="btn ghost" data-act="adm-del" data-v="'+u+'|'+d+'">'+ic('trash',20)+'Hapus catatan hari ini</button>':''):'<button class="btn soft" data-act="sheet-close">Tutup</button>'));
 }
+/* Jam default catat absensi: masuk 07:00, pulang 15:00. Hari ini sebelum jam 15:00 jam pulang dibiarkan kosong (belum pulang). */
+const DEF_IN='07:00',DEF_OUT='15:00';
+function attDefaults(u,d){
+  const r=A(u)[d];
+  if(r)return {in:r.in||'',out:r.out||'',saved:true};
+  return {in:DEF_IN,out:d<S.today||S.now>=tm(DEF_OUT)?DEF_OUT:'',saved:false};
+}
+const attHint=x=>x.saved?'Sudah tercatat untuk tanggal ini. Simpan untuk mengubah.':x.out?'Terisi otomatis: masuk 07:00, pulang 15:00. Ubah jika berbeda.':'Terisi otomatis: masuk 07:00. Jam pulang diisi saat pegawai sudah pulang.';
+function fillAttForm(){
+  const u=val('ae'),d=val('ad'),ai=$('#ai'),ao=$('#ao'),h=$('#adef');if(!ai||!ao||!u||!d)return;
+  const x=attDefaults(u,d);ai.value=x.in;ao.value=x.out;
+  if(h)h.textContent=attHint(x);
+}
 function admEditSheet(u,d){
-  const r=A(u)[d]||{};
+  const r=attDefaults(u,d);
   openSheet('<h2>Catat absensi</h2>'+empSelect('ae',u)+'<div class="fld"><label for="ad">Tanggal</label><input id="ad" type="date" value="'+d+'"></div>'+
-  '<div class="fld"><label for="ai">Jam masuk</label><div class="inl"><input id="ai" type="time" value="'+(r.in||'')+'"><button class="btn soft sm" data-act="adm-now" data-v="ai">Sekarang</button></div></div>'+
-  '<div class="fld"><label for="ao">Jam pulang</label><div class="inl"><input id="ao" type="time" value="'+(r.out||'')+'"><button class="btn soft sm" data-act="adm-now" data-v="ao">Sekarang</button></div><span class="hint">Kosongkan jika belum pulang.</span></div><div id="aerr" class="err" role="alert"></div>'+
+  '<div class="fld"><label for="ai">Jam masuk</label><div class="inl"><input id="ai" type="time" value="'+r.in+'"><button class="btn soft sm" data-act="adm-now" data-v="ai">Sekarang</button></div></div>'+
+  '<div class="fld"><label for="ao">Jam pulang</label><div class="inl"><input id="ao" type="time" value="'+r.out+'"><button class="btn soft sm" data-act="adm-now" data-v="ao">Sekarang</button></div><span class="hint">Kosongkan jika belum pulang.</span><span class="hint" id="adef">'+attHint(r)+'</span></div><div id="aerr" class="err" role="alert"></div>'+
   '<div class="grid2"><button class="btn ghost" data-act="sheet-close">Batal</button><button class="btn" data-act="adm-save">Simpan</button></div>');
 }
 /* ---------- foto bukti pembayaran ---------- */
@@ -773,6 +786,7 @@ document.addEventListener('submit',async e=>{
 });
 document.addEventListener('change',async e=>{
   const id=e.target.id;
+  if(id==='ad'||id==='ae'){fillAttForm();return;}
   if(id==='pfCam'||id==='pfGal'||id==='sfCam'||id==='sfGal'){
     const f=e.target.files&&e.target.files[0];if(!f)return;
     let d;try{d=await shrinkImg(f);}catch(er){toast(er.message);return;}
